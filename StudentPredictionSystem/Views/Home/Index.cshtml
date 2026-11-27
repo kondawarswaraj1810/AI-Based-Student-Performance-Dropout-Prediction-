@@ -1,0 +1,823 @@
+@model StudentPredictionSystem.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Student Performance & Academic Success Prediction";
+    var result = Model.Result;
+    var student = Model.StudentInput;
+    var stats = Model.ClassStats;
+}
+
+<!-- Top Hero & System Banner -->
+<section class="hero-header" id="heroHeader">
+    <div class="hero-badge-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Predictive Academic Analytics &bull; Early Intervention Engine</span>
+    </div>
+    <h1 class="hero-title">Student Performance & Academic Risk Forecaster</h1>
+    <p class="hero-subtitle">
+        Evaluate multi-factor student academic health, forecast semester grade trajectories, assess statutory examination eligibility, and prevent course dropout with actionable remediation plans.
+    </p>
+</section>
+
+<!-- Cohort Performance KPI Strip -->
+<div class="stats-grid" id="statsGrid">
+    <div class="stat-card">
+        <div class="stat-icon-wrap blue">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+            <div class="stat-value" id="statTotalAssessed">@stats.TotalAssessed</div>
+            <div class="stat-label">Students Assessed</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon-wrap purple">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
+        </div>
+        <div>
+            <div class="stat-value" id="statAverageScore">@stats.AverageScore%</div>
+            <div class="stat-label">Cohort Mean Score</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon-wrap green">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div>
+            <div class="stat-value" id="statPassRate">@stats.PassRate%</div>
+            <div class="stat-label">Expected Pass Rate</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon-wrap rose">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div>
+            <div class="stat-value" id="statAtRiskCount">@stats.AtRiskCount</div>
+            <div class="stat-label">At-Risk Alerts</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon-wrap amber">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+        </div>
+        <div>
+            <div class="stat-value" id="statHonorCount">@stats.HonorRollCount</div>
+            <div class="stat-label">Honor Roll Tier</div>
+        </div>
+    </div>
+</div>
+
+<!-- Preset Simulation Toolbar -->
+<div class="preset-bar">
+    <div class="preset-title-group">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span class="preset-title">Instant Archetype Scenarios:</span>
+    </div>
+
+    <div class="preset-buttons">
+        <button type="button" class="preset-chip" data-sample-type="high-achiever">
+            <span>🌟</span> High Achiever (Honor Roll)
+        </button>
+        <button type="button" class="preset-chip" data-sample-type="average-striver">
+            <span>⚖️</span> Steady Striver (Average)
+        </button>
+        <button type="button" class="preset-chip" data-sample-type="at-risk">
+            <span>⚠️</span> Academic Alert (At-Risk)
+        </button>
+        <button type="button" class="preset-chip" data-sample-type="attendance-warning">
+            <span>📉</span> Attendance Deficit (&lt;75%)
+        </button>
+    </div>
+
+    <div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()" title="Print Student Evaluation Report">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print Report
+        </button>
+    </div>
+</div>
+
+<!-- Two-Column Master Workspace -->
+<div class="workspace-grid">
+    <!-- Left Column: Comprehensive Assessment Form -->
+    <section class="glass-panel" id="assessmentSection">
+        <div class="panel-header">
+            <div class="panel-title-wrap">
+                <div class="panel-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </div>
+                <div>
+                    <h2 class="panel-title">Student Diagnostic Input</h2>
+                    <p class="panel-desc">Configure academic parameters or create a new student</p>
+                </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNewStudentMode" title="Clear form to create a new student record">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Create New Student</span>
+            </button>
+        </div>
+
+        <div class="create-mode-banner" id="createModeBanner">
+            <span>✨ Creating New Student Profile — Fill details &amp; click <strong>Create &amp; Save Student</strong></span>
+            <button type="button" class="row-action-btn" id="btnExitCreateMode">Cancel</button>
+        </div>
+
+        <form asp-controller="Home" asp-action="Index" method="post" id="predictionForm">
+            @Html.AntiForgeryToken()
+
+            <!-- Identification Group -->
+            <div class="form-section-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Student Identification
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" asp-for="StudentInput.StudentName">Full Name</label>
+                    <input class="form-input" id="studentNameInput" asp-for="StudentInput.StudentName" placeholder="e.g. Aarav Sharma" required />
+                    <span asp-validation-for="StudentInput.StudentName" class="text-danger" style="font-size:0.75rem; color:var(--danger);"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="StudentInput.StudentId">Roll / Student ID</label>
+                    <input class="form-input" id="studentIdInput" asp-for="StudentInput.StudentId" placeholder="e.g. STU-2024-101" />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" asp-for="StudentInput.Department">Academic Department</label>
+                    <select class="form-select" id="departmentSelect" asp-for="StudentInput.Department">
+                        <option value="Computer Science & Engineering">Computer Science & Engineering</option>
+                        <option value="Data Science & Artificial Intelligence">Data Science & Artificial Intelligence</option>
+                        <option value="Information Technology">Information Technology</option>
+                        <option value="Electronics & Communication">Electronics & Communication</option>
+                        <option value="Electrical & Electronics">Electrical & Electronics</option>
+                        <option value="Mechanical Engineering">Mechanical Engineering</option>
+                        <option value="Biotechnology">Biotechnology</option>
+                        <option value="Business Administration">Business Administration</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="StudentInput.Semester">Current Term</label>
+                    <select class="form-select" id="semesterSelect" asp-for="StudentInput.Semester">
+                        <option value="Semester 1">Semester 1 (Freshman)</option>
+                        <option value="Semester 2">Semester 2 (Freshman)</option>
+                        <option value="Semester 3">Semester 3 (Sophomore)</option>
+                        <option value="Semester 4">Semester 4 (Sophomore)</option>
+                        <option value="Semester 5">Semester 5 (Junior)</option>
+                        <option value="Semester 6">Semester 6 (Junior)</option>
+                        <option value="Semester 7">Semester 7 (Senior)</option>
+                        <option value="Semester 8">Semester 8 (Senior)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Core Academic Performance -->
+            <div class="form-section-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                Core Academic Metrics (0 - 100%)
+            </div>
+
+            <!-- Attendance -->
+            <div class="form-group">
+                <div class="form-label-wrap">
+                    <label class="form-label" asp-for="StudentInput.Attendance">Class Attendance Rate (%)</label>
+                    <span class="form-badge-val" id="attendanceBadge">@student.Attendance</span>
+                </div>
+                <div class="range-slider-wrap">
+                    <input type="range" class="range-slider" id="attendanceSlider" min="0" max="100" step="0.5" value="@student.Attendance" />
+                    <input type="number" class="form-input slider-val-input" id="attendanceInput" asp-for="StudentInput.Attendance" min="0" max="100" step="0.1" required />
+                </div>
+                <div class="input-notice" id="attendanceNotice">
+                    ✓ Eligible for examinations (Requires ≥ 75.0%)
+                </div>
+            </div>
+
+            <!-- Final Exam Marks -->
+            <div class="form-group">
+                <div class="form-label-wrap">
+                    <label class="form-label" asp-for="StudentInput.Marks">Final Exam / Evaluative Marks (%)</label>
+                    <span class="form-badge-val" id="marksBadge">@student.Marks</span>
+                </div>
+                <div class="range-slider-wrap">
+                    <input type="range" class="range-slider" id="marksSlider" min="0" max="100" step="0.5" value="@student.Marks" />
+                    <input type="number" class="form-input slider-val-input" id="marksInput" asp-for="StudentInput.Marks" min="0" max="100" step="0.1" required />
+                </div>
+            </div>
+
+            <!-- Midterm Assessment -->
+            <div class="form-group">
+                <div class="form-label-wrap">
+                    <label class="form-label" asp-for="StudentInput.MidtermScore">Midterm Assessment Score (%)</label>
+                    <span class="form-badge-val" id="midtermBadge">@student.MidtermScore</span>
+                </div>
+                <div class="range-slider-wrap">
+                    <input type="range" class="range-slider" id="midtermSlider" min="0" max="100" step="0.5" value="@student.MidtermScore" />
+                    <input type="number" class="form-input slider-val-input" id="midtermInput" asp-for="StudentInput.MidtermScore" min="0" max="100" step="0.1" />
+                </div>
+            </div>
+
+            <!-- Assignments & Continuous Projects -->
+            <div class="form-group">
+                <div class="form-label-wrap">
+                    <label class="form-label" asp-for="StudentInput.AssignmentScore">Assignments & Lab Projects (%)</label>
+                    <span class="form-badge-val" id="assignmentBadge">@student.AssignmentScore</span>
+                </div>
+                <div class="range-slider-wrap">
+                    <input type="range" class="range-slider" id="assignmentSlider" min="0" max="100" step="0.5" value="@student.AssignmentScore" />
+                    <input type="number" class="form-input slider-val-input" id="assignmentInput" asp-for="StudentInput.AssignmentScore" min="0" max="100" step="0.1" required />
+                </div>
+            </div>
+
+            <!-- Behavioral & Effort Metrics -->
+            <div class="form-section-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Behavioral & Effort Metrics
+            </div>
+
+            <div class="form-group">
+                <div class="form-label-wrap">
+                    <label class="form-label" asp-for="StudentInput.StudyHoursPerWeek">Weekly Independent Study (Hours/Week)</label>
+                    <span class="form-badge-val" id="studyHoursBadge">@student.StudyHoursPerWeek</span>
+                </div>
+                <div class="range-slider-wrap">
+                    <input type="range" class="range-slider" id="studyHoursSlider" min="0" max="50" step="0.5" value="@student.StudyHoursPerWeek" />
+                    <input type="number" class="form-input slider-val-input" id="studyHoursInput" asp-for="StudentInput.StudyHoursPerWeek" min="0" max="70" step="0.5" />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" asp-for="StudentInput.PreviousGpa">Prior Cumulative GPA (10 pt scale)</label>
+                    <input type="number" class="form-input" id="previousGpaInput" asp-for="StudentInput.PreviousGpa" min="0" max="10" step="0.05" />
+                </div>
+                <div class="form-group">
+                    <div class="form-label-wrap">
+                        <label class="form-label" asp-for="StudentInput.ParticipationScore">Lab & Class Participation</label>
+                        <span class="form-badge-val" id="participationBadge">@student.ParticipationScore</span>
+                    </div>
+                    <div class="range-slider-wrap">
+                        <input type="range" class="range-slider" id="participationSlider" min="0" max="100" step="1" value="@student.ParticipationScore" />
+                        <input type="number" class="form-input slider-val-input" id="participationInput" asp-for="StudentInput.ParticipationScore" min="0" max="100" step="1" />
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem; margin-top:1.5rem;">
+                <button type="button" class="btn btn-secondary" id="btnCreateSaveStudent" title="Save new student directly to Cohort Roster & update charts">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                    <span>Create &amp; Save to Cohort</span>
+                </button>
+                <button type="submit" class="btn btn-primary" id="submitAnalysisBtn">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <span>Run Full AI Prognosis</span>
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Right Column: Live Prognosis & Diagnostic Report -->
+    <section class="glass-panel" id="prognosisCard">
+        <div class="panel-header">
+            <div class="panel-title-wrap">
+                <div class="panel-icon" style="color:var(--info);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </div>
+                <div>
+                    <h2 class="panel-title">Diagnostic Prognosis & Insights</h2>
+                    <p class="panel-desc">Multi-dimensional academic health & risk forecast</p>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+                <a href="@Url.Action("GradeCard", "Home")" target="_blank" class="btn btn-primary btn-sm" id="btnPrintGradeCard" title="Generate Official Grade Card & Diagnostic Certificate (PDF)">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    <span>Official Grade Card (PDF)</span>
+                </a>
+                @if (result != null)
+                {
+                    <span class="risk-indicator-pill risk-pill-@result.DropoutRisk" id="dropoutRiskPill">
+                        ● @result.DropoutRisk Risk Tier
+                    </span>
+                }
+            </div>
+        </div>
+
+        @if (result != null)
+        {
+            <!-- Hero Prognosis Score Card -->
+            <div class="hero-prognosis-card">
+                <div class="score-radial-group">
+                    <div class="radial-meter-container">
+                        <svg class="radial-svg" viewBox="0 0 120 120">
+                            <circle class="radial-bg" cx="60" cy="60" r="50"></circle>
+                            <circle class="radial-progress" id="radialProgressCircle" cx="60" cy="60" r="50" data-score="@result.CompositeScore"></circle>
+                        </svg>
+                        <div class="radial-center-text">
+                            <div class="radial-score-val" id="radialScoreValue">@Math.Round(result.CompositeScore)</div>
+                            <div class="radial-score-unit">INDEX / 100</div>
+                        </div>
+                    </div>
+
+                    <div class="prognosis-summary">
+                        <span class="prognosis-grade-badge grade-@result.GradeLetter.Replace("+", "-plus")" id="gradeLetterBadge">
+                            @result.GradeLetter
+                        </span>
+                        <div class="prognosis-category" id="performanceCategoryText">@result.PerformanceCategory</div>
+                        <div class="prognosis-student-name" id="prognosisStudentName">@result.StudentName (@result.StudentId)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Academic KPIs Ribbon -->
+            <div class="kpi-metrics-row">
+                <div class="kpi-tile">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Projected GPA</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </div>
+                    <div class="kpi-value" id="projectedGpa4">@result.ProjectedGpa4.ToString("0.00")</div>
+                    <div class="kpi-sub" id="projectedGpa10">@result.ProjectedGpa10.ToString("0.0") / 10.0 scale</div>
+                </div>
+
+                <div class="kpi-tile">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Passing Probability</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </div>
+                    <div class="kpi-value" id="passingProbValue">@result.PassingProbability.ToString("0.0")%</div>
+                    <div class="kpi-progress-bar">
+                        <div class="kpi-progress-fill" id="passingProbProgress" style="width: @result.PassingProbability%; background: var(--@(result.PassingProbability >= 70 ? "success" : result.PassingProbability >= 50 ? "warning" : "danger"));"></div>
+                    </div>
+                </div>
+
+                <div class="kpi-tile">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Consistency Index</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    </div>
+                    <div class="kpi-value" id="consistencyIndexValue">@result.ConsistencyScore%</div>
+                    <div class="kpi-sub">Attendance & Effort Weight</div>
+                </div>
+            </div>
+
+            <!-- Attendance Eligibility Alert Banner -->
+            <div class="eligibility-banner @(result.IsEligibleForExam ? "eligible" : "debarment")" id="attendanceEligibilityBanner">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;">
+                    @if (result.IsEligibleForExam)
+                    {
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                    }
+                    else
+                    {
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    }
+                </svg>
+                <div>
+                    <strong>@(result.IsEligibleForExam ? "Examination Clearance Confirmed" : "Action Required: Exam Debarment Warning")</strong>
+                    <p style="margin-top:0.2rem; font-size:0.83rem;">@result.EligibilityNotice</p>
+                </div>
+            </div>
+
+            <!-- Multi-Dimensional Bar & Radar Analytics Charts -->
+            <div class="chart-container-card">
+                <div class="chart-header" style="flex-wrap:wrap; gap:0.75rem;">
+                    <div>
+                        <h3 class="chart-title">Student Performance Graph &amp; Bar Analysis</h3>
+                        <span style="font-size:0.76rem; color:var(--text-muted);">Live metric bar comparison &amp; 6-axis radar against cohort benchmark</span>
+                    </div>
+                    <div class="chart-tabs" id="studentChartTabs">
+                        <button type="button" class="chart-tab-btn active" data-chart-view="both">Bar &amp; Radar</button>
+                        <button type="button" class="chart-tab-btn" data-chart-view="bar">Bar Chart</button>
+                        <button type="button" class="chart-tab-btn" data-chart-view="radar">Radar Graph</button>
+                    </div>
+                </div>
+                <div id="studentBarWrap" style="position:relative; width:100%; height:240px; margin-bottom:1.25rem;">
+                    <canvas id="studentBarChartCanvas"></canvas>
+                </div>
+                <div id="studentRadarWrap" class="radar-canvas-wrap">
+                    <canvas id="performanceRadarCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Strengths and Bottlenecks Grid -->
+            <div class="diagnostics-grid">
+                <div class="diagnostic-card strengths">
+                    <h4 class="diagnostic-title" style="color:var(--success);">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                        Identified Strengths
+                    </h4>
+                    <ul class="diagnostic-list" id="strengthsList">
+                        @foreach (var s in result.KeyStrengths)
+                        {
+                            <li class="diagnostic-item">
+                                <span style="color:var(--success); font-weight:bold; margin-right:4px;">✓</span>
+                                <span>@s</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+
+                <div class="diagnostic-card risks">
+                    <h4 class="diagnostic-title" style="color:var(--warning);">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        Critical Bottlenecks
+                    </h4>
+                    <ul class="diagnostic-list" id="bottlenecksList">
+                        @foreach (var b in result.CriticalBottlenecks)
+                        {
+                            <li class="diagnostic-item">
+                                <span style="color:var(--warning); font-weight:bold; margin-right:4px;">⚠</span>
+                                <span>@b</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Personalized Action Roadmap -->
+            <div class="roadmap-card">
+                <h4 class="diagnostic-title" style="color:var(--accent-primary); margin-bottom:1rem;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    Actionable Remediation & Growth Plan
+                </h4>
+                <div id="roadmapStepsList">
+                    @for (int i = 0; i < result.RecommendedActions.Count; i++)
+                    {
+                        <div class="roadmap-step">
+                            <div class="step-num">@(i + 1)</div>
+                            <div class="step-text">@result.RecommendedActions[i]</div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Interactive What-If Scenario Simulator -->
+            <div class="simulator-box">
+                <div class="simulator-header">
+                    <div>
+                        <strong style="font-size:0.92rem; color:var(--text-primary);">🎯 "What-If" Final Exam Simulator</strong>
+                        <p style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">Slide to see projected composite index and GPA impact if final exam score changes</p>
+                    </div>
+                    <span class="simulator-badge">Goal Predictor</span>
+                </div>
+                <div class="range-slider-wrap" style="margin-top:0.75rem;">
+                    <input type="range" class="range-slider" id="simExamSlider" min="0" max="100" step="1" value="@student.Marks" />
+                    <span class="form-badge-val" id="simExamVal">@student.Marks</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.75rem; font-size:0.85rem;">
+                    <span style="color:var(--text-secondary);">Projected Simulated Score:</span>
+                    <strong style="color:var(--accent-primary); font-family:var(--font-mono);" id="simResultScore">@result.CompositeScore%</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.25rem; font-size:0.85rem;">
+                    <span style="color:var(--text-secondary);">Projected Simulated GPA:</span>
+                    <strong style="color:var(--success); font-family:var(--font-mono);" id="simResultGpa">@result.ProjectedGpa4.ToString("0.00") GPA</strong>
+                </div>
+            </div>
+
+            <!-- Target GPA Goal Solver Card -->
+            <div class="simulator-box" style="margin-top:1.25rem; border-color: rgba(99, 102, 241, 0.35); background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(168, 85, 247, 0.05));">
+                <div class="simulator-header">
+                    <div>
+                        <strong style="font-size:0.92rem; color:var(--text-primary); display:flex; align-items:center; gap:6px;">
+                            <span>🏆</span> Target GPA Reverse Solver
+                        </strong>
+                        <p style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">Set your desired GPA and calculate the exact exam score and study hours needed</p>
+                    </div>
+                    <span class="simulator-badge" style="background:var(--accent-glow); color:var(--accent-primary); border-color:var(--border-glow);">Goal Solver</span>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr auto; gap:0.75rem; align-items:center; margin-top:0.85rem;">
+                    <div>
+                        <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">Desired Target GPA (0.0 - 4.0):</label>
+                        <div style="display:flex; align-items:center; gap:0.5rem;">
+                            <input type="range" class="range-slider" id="targetGpaSlider" min="1.0" max="4.0" step="0.05" value="@Math.Min(4.0, Math.Max(2.5, result.ProjectedGpa4 + 0.3)).ToString("0.00")" style="flex:1;" />
+                            <span class="form-badge-val" id="targetGpaDisplayVal" style="min-width:54px; text-align:center;">@Math.Min(4.0, Math.Max(2.5, result.ProjectedGpa4 + 0.3)).ToString("0.00")</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btnSolveTargetGpa" style="margin-top:14px; white-space:nowrap;">
+                        Calculate Path
+                    </button>
+                </div>
+
+                <!-- Live Solver Output -->
+                <div id="targetGpaResultsBox" style="margin-top:0.85rem; padding:0.85rem; border-radius:10px; background:rgba(0,0,0,0.25); border:1px solid var(--border-subtle);">
+                    <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:0.6rem; text-align:center;">
+                        <div style="padding:0.4rem; background:rgba(255,255,255,0.03); border-radius:8px;">
+                            <span style="font-size:0.72rem; color:var(--text-muted); display:block; text-transform:uppercase;">Required Final Exam</span>
+                            <strong style="font-size:1.15rem; color:var(--accent-primary); font-family:var(--font-mono);" id="solverRequiredMarks">--%</strong>
+                        </div>
+                        <div style="padding:0.4rem; background:rgba(255,255,255,0.03); border-radius:8px;">
+                            <span style="font-size:0.72rem; color:var(--text-muted); display:block; text-transform:uppercase;">Weekly Study Rigor</span>
+                            <strong style="font-size:1.15rem; color:var(--success); font-family:var(--font-mono);" id="solverStudyHours">-- hrs/wk</strong>
+                        </div>
+                    </div>
+                    <div style="margin-top:0.6rem; font-size:0.8rem; line-height:1.4;" id="solverAdviceText">
+                        Adjust slider to see required target benchmarks.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Button for AI 4-Week Study Plan Modal -->
+            <div style="margin-top:1.25rem;">
+                <button type="button" class="btn btn-secondary btn-block" id="btnOpenStudyPlanModal" style="display:flex; align-items:center; justify-content:center; gap:8px; border-color:var(--border-glow); background:linear-gradient(135deg, rgba(99,102,241,0.12), rgba(16,185,129,0.08));">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    <span>Generate AI 4-Week Study & Remediation Plan</span>
+                </button>
+            </div>
+        }
+    </section>
+</div>
+
+<!-- Cohort Intelligence & Analytics Benchmark Panel -->
+<section class="roster-panel" id="cohortAnalyticsSection" style="margin-bottom:1.5rem;">
+    <div class="panel-header" style="border-bottom:none; margin-bottom:0.75rem;">
+        <div class="panel-title-wrap">
+            <div class="panel-icon" style="color:var(--purple);">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <div>
+                <h2 class="panel-title">Cohort Analytics & Department Benchmark</h2>
+                <p class="panel-desc">Comparative analysis across academic faculties, letter grade distributions, and probation risks</p>
+            </div>
+        </div>
+        <div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshAnalytics">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                Refresh Benchmarks
+            </button>
+        </div>
+    </div>
+
+    <!-- Analytics Cards 2x2 Grid (Bar Charts, Line Graph & Doughnut) -->
+    <div class="analytics-grid-2x2">
+        <!-- 1. Department Comparison Bar Chart -->
+        <div class="glass-panel" style="padding:1.25rem; background:rgba(255,255,255,0.02);">
+            <h4 style="font-size:0.95rem; font-weight:700; color:var(--text-primary); margin-bottom:0.75rem; display:flex; align-items:center; gap:6px;">
+                <span>🏛️</span> Department Mean Score &amp; Attendance (Bar)
+            </h4>
+            <div style="position:relative; height:235px;">
+                <canvas id="deptComparisonChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 2. Cohort Score & Passing Trend Line Graph -->
+        <div class="glass-panel" style="padding:1.25rem; background:rgba(255,255,255,0.02);">
+            <h4 style="font-size:0.95rem; font-weight:700; color:var(--text-primary); margin-bottom:0.75rem; display:flex; align-items:center; gap:6px;">
+                <span>📈</span> Cohort Composite &amp; Passing Trend (Graph)
+            </h4>
+            <div style="position:relative; height:235px;">
+                <canvas id="cohortTrendLineChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 3. Risk Tier Breakdown Bar Chart -->
+        <div class="glass-panel" style="padding:1.25rem; background:rgba(255,255,255,0.02);">
+            <h4 style="font-size:0.95rem; font-weight:700; color:var(--text-primary); margin-bottom:0.75rem; display:flex; align-items:center; gap:6px;">
+                <span>⚠️</span> Academic Risk Tier Distribution (Bar)
+            </h4>
+            <div style="position:relative; height:235px;">
+                <canvas id="riskDistributionBarChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 4. Grade Distribution Chart -->
+        <div class="glass-panel" style="padding:1.25rem; background:rgba(255,255,255,0.02);">
+            <h4 style="font-size:0.95rem; font-weight:700; color:var(--text-primary); margin-bottom:0.75rem; display:flex; align-items:center; gap:6px;">
+                <span>📊</span> Letter Grade &amp; Honor Roll Spread
+            </h4>
+            <div style="position:relative; height:235px;">
+                <canvas id="gradeDistributionChart"></canvas>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Bottom Section: Comprehensive Cohort Roster Table -->
+<section class="roster-panel" id="rosterSection">
+    <div class="panel-header" style="margin-bottom:1rem; border-bottom:none; padding-bottom:0;">
+        <div class="panel-title-wrap">
+            <div class="panel-icon" style="color:var(--accent-primary);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div>
+                <h2 class="panel-title">Assessed Cohort Performance Log</h2>
+                <p class="panel-desc">All historical student records with risk categorizations</p>
+            </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <!-- Create New Student Scroll Trigger -->
+            <button type="button" class="btn btn-secondary btn-sm" id="btnRosterCreateStudent" title="Create a new student record">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Create Student</span>
+            </button>
+
+            <!-- Batch Upload Modal Trigger -->
+            <button type="button" class="btn btn-primary btn-sm" id="btnOpenBatchModal" title="Batch Upload Roster CSV">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Upload Batch CSV</span>
+            </button>
+
+            <a href="@Url.Action("ExportCsv", "Home")" class="btn btn-secondary btn-sm" title="Export Table as CSV">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export CSV
+            </a>
+            <form asp-controller="Home" asp-action="ClearHistory" method="post" style="display:inline;" onsubmit="return confirm('Clear recent student records?');">
+                <button type="submit" class="btn btn-secondary btn-sm" title="Clear Roster History">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    Clear History
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toolbar: Search & Categorical Filters -->
+    <div class="roster-toolbar">
+        <div class="roster-search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="roster-search-input" id="rosterSearchInput" placeholder="Filter by student name or ID..." />
+        </div>
+
+        <div class="roster-filter-chips">
+            <button type="button" class="filter-chip active" data-filter="all">All Records</button>
+            <button type="button" class="filter-chip" data-filter="honor">🌟 Honor Roll (≥80%)</button>
+            <button type="button" class="filter-chip" data-filter="passing">✓ Passing (≥50%)</button>
+            <button type="button" class="filter-chip" data-filter="risk">⚠️ At-Risk Alerts</button>
+            <button type="button" class="filter-chip" data-filter="attendance-alert">📉 Attendance Deficits (&lt;75%)</button>
+        </div>
+    </div>
+
+    <!-- Roster Table -->
+    <div class="table-responsive">
+        <table class="roster-table">
+            <thead>
+                <tr>
+                    <th>Student Details</th>
+                    <th>Department</th>
+                    <th>Attendance</th>
+                    <th>Exam Marks</th>
+                    <th>Midterm</th>
+                    <th>Assignments</th>
+                    <th>Composite Score</th>
+                    <th>Grade</th>
+                    <th>Projected GPA</th>
+                    <th>Risk Status</th>
+                    <th>Exam Clearance</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="rosterTableBody">
+                @foreach (var r in Model.RecentAssessments)
+                {
+                    <tr data-student-name="@r.Student.StudentName"
+                        data-student-id="@r.Student.StudentId"
+                        data-risk="@r.Result.DropoutRisk"
+                        data-score="@r.Result.CompositeScore"
+                        data-att="@r.Student.Attendance">
+                        <td>
+                            <div class="student-meta-cell">
+                                <span class="student-name-strong">@r.Student.StudentName</span>
+                                <span class="student-id-sub">@r.Student.StudentId &bull; @r.Student.Semester</span>
+                            </div>
+                        </td>
+                        <td>@r.Student.Department</td>
+                        <td>
+                            <span style="font-weight:600; color:var(@(r.Student.Attendance < 75 ? "--danger" : "--text-secondary"));">
+                                @r.Student.Attendance%
+                            </span>
+                        </td>
+                        <td>@r.Student.Marks%</td>
+                        <td>@r.Student.MidtermScore%</td>
+                        <td>@r.Student.AssignmentScore%</td>
+                        <td>
+                            <strong style="font-family:var(--font-mono); color:var(--text-primary);">
+                                @r.Result.CompositeScore%
+                            </strong>
+                        </td>
+                        <td>
+                            <span class="badge-tag grade-@r.Result.GradeLetter.Replace("+", "-plus")">
+                                @r.Result.GradeLetter
+                            </span>
+                        </td>
+                        <td style="font-family:var(--font-mono);">
+                            @r.Result.ProjectedGpa4.ToString("0.00")
+                        </td>
+                        <td>
+                            <span class="badge-tag" style="background:var(--@(r.Result.DropoutRisk == "Low" ? "success" : r.Result.DropoutRisk == "Moderate" ? "warning" : "danger")-bg); color:var(--@(r.Result.DropoutRisk == "Low" ? "success" : r.Result.DropoutRisk == "Moderate" ? "warning" : "danger"));">
+                                @r.Result.DropoutRisk
+                            </span>
+                        </td>
+                        <td>
+                            @if (r.Result.IsEligibleForExam)
+                            {
+                                <span style="color:var(--success); font-size:0.8rem; font-weight:600;">✓ Eligible</span>
+                            }
+                            else
+                            {
+                                <span style="color:var(--danger); font-size:0.8rem; font-weight:700;">⚠ Debarred (&lt;75%)</span>
+                            }
+                        </td>
+                        <td style="white-space: nowrap;">
+                            <button type="button" class="row-action-btn row-load-btn" data-student-json='@System.Text.Json.JsonSerializer.Serialize(r.Student)' title="Load student into diagnostic form">
+                                Load
+                            </button>
+                            <a href="@Url.Action("GradeCard", "Home", new { id = r.Id })" target="_blank" class="row-action-btn" style="text-decoration:none; display:inline-block; margin-left:4px; color:var(--accent-primary); border-color:var(--border-glow);" title="View & Print Official Grade Card (PDF)">
+                                Report
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- =========================================================================
+     Interactive Modal 1: AI 4-Week Study & Remediation Plan
+     ========================================================================= -->
+<div class="custom-modal-backdrop" id="studyPlanModal" style="display:none;">
+    <div class="custom-modal-dialog">
+        <div class="custom-modal-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="panel-icon" style="color:var(--accent-primary); width:36px; height:36px; min-width:36px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </div>
+                <div>
+                    <h3 style="font-size:1.15rem; font-weight:700; color:var(--text-primary); margin:0;">AI Academic Remediation Roadmap</h3>
+                    <p style="font-size:0.8rem; color:var(--text-muted); margin:0;" id="studyPlanStudentSubtitle">Personalized 4-Week Milestone Plan</p>
+                </div>
+            </div>
+            <button type="button" class="custom-modal-close" id="btnCloseStudyPlanModal">&times;</button>
+        </div>
+
+        <div class="custom-modal-body" id="studyPlanModalBody">
+            <div style="text-align:center; padding:2rem; color:var(--text-muted);">
+                <div class="spinner-border" style="display:inline-block; width:2rem; height:2rem; border:3px solid var(--border-subtle); border-top-color:var(--accent-primary); border-radius:50%; animation:spin 1s linear infinite;"></div>
+                <p style="margin-top:0.75rem;">Generating high-yield academic milestones...</p>
+            </div>
+        </div>
+
+        <div class="custom-modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Print Study Plan
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnCloseStudyPlanBtn">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- =========================================================================
+     Interactive Modal 2: Batch Student Roster Upload
+     ========================================================================= -->
+<div class="custom-modal-backdrop" id="batchUploadModal" style="display:none;">
+    <div class="custom-modal-dialog">
+        <div class="custom-modal-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="panel-icon" style="color:var(--success); width:36px; height:36px; min-width:36px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <div>
+                    <h3 style="font-size:1.15rem; font-weight:700; color:var(--text-primary); margin:0;">Batch Cohort Roster Import</h3>
+                    <p style="font-size:0.8rem; color:var(--text-muted); margin:0;">Upload CSV to assess multiple students simultaneously</p>
+                </div>
+            </div>
+            <button type="button" class="custom-modal-close" id="btnCloseBatchModal">&times;</button>
+        </div>
+
+        <div class="custom-modal-body">
+            <div style="margin-bottom:1rem; font-size:0.85rem; color:var(--text-secondary);">
+                Paste CSV text below or drop a CSV file with columns:
+                <code style="color:var(--accent-primary); display:block; margin-top:4px; font-size:0.78rem;">StudentName, StudentId, Department, Semester, Attendance, Marks, Midterm, Assignment, StudyHours, PriorGpa, Participation</code>
+            </div>
+
+            <div style="display:flex; gap:0.5rem; margin-bottom:0.75rem;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnLoadSampleCsv">
+                    📄 Insert Sample CSV Data
+                </button>
+                <input type="file" id="batchCsvFileInput" accept=".csv,text/csv" style="display:none;" />
+                <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('batchCsvFileInput').click()">
+                    📁 Browse File
+                </button>
+            </div>
+
+            <textarea id="batchCsvTextarea" class="form-input" style="width:100%; height:160px; font-family:var(--font-mono); font-size:0.8rem; resize:vertical;" placeholder="StudentName,StudentId,Department,Semester,Attendance,Marks,Midterm,Assignment,StudyHours,PriorGpa,Participation&#10;Kavya Rao,STU-501,Computer Science,Semester 4,92,88,85,90,16,8.8,85&#10;Rohan Verma,STU-502,Mechanical,Semester 4,68,52,50,55,6,6.1,60"></textarea>
+
+            <div id="batchProgressResult" style="display:none; margin-top:1rem; padding:0.85rem; border-radius:8px; background:rgba(0,0,0,0.25); border:1px solid var(--border-subtle);">
+                <!-- Dynamic feedback -->
+            </div>
+        </div>
+
+        <div class="custom-modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCancelBatchModal">Cancel</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSubmitBatchUpload">
+                <span>Evaluate & Import Cohort</span>
+            </button>
+        </div>
+    </div>
+</div>
+

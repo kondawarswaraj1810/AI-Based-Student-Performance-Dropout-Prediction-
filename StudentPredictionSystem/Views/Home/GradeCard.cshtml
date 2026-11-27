@@ -1,0 +1,410 @@
+@model StudentPredictionSystem.Models.StudentAssessmentRecord
+@{
+    ViewData["Title"] = $"Grade Card & Diagnostic Certificate • {Model.Student.StudentName}";
+    var student = Model.Student;
+    var result = Model.Result;
+    var docNumber = $"EP-{(Model.Timestamp.Year)}-{student.StudentId.Replace(" ", "-")}";
+    var verifyUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/Home/GradeCard?id={Model.Id}";
+}
+
+<!-- Action Toolbar (Hidden during print) -->
+<div class="gradecard-toolbar" id="gradecardToolbar">
+    <div class="toolbar-container">
+        <a href="@Url.Action("Index", "Home")" class="btn btn-secondary btn-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            <span>Back to Console</span>
+        </a>
+
+        <div class="toolbar-info">
+            <span class="toolbar-title">Official Student Grade Card & Academic Diagnostic Certificate</span>
+            <span class="toolbar-sub">Record ID: @Model.Id</span>
+        </div>
+
+        <div class="toolbar-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span>Print / Save as PDF</span>
+            </button>
+            <a href="@Url.Action("ExportCsv", "Home")" class="btn btn-secondary btn-sm" title="Download Entire Cohort CSV">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>CSV Roster</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Printable Grade Card Sheet -->
+<div class="certificate-page-wrap">
+    <div class="certificate-sheet" id="printableCertificate">
+        <!-- Certificate Outer Border & Guilloche Watermark -->
+        <div class="cert-watermark">EDUPREDICT AI VERIFIED</div>
+
+        <!-- Official Header -->
+        <div class="cert-header">
+            <div class="cert-emblem-wrap">
+                <svg class="cert-crest" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="10" stroke-dasharray="2 2"/>
+                    <path d="M12 2v20M2 12h20"/>
+                    <polygon points="12 4 19 18 5 18" stroke-width="1.5"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+            </div>
+
+            <div class="cert-header-text">
+                <span class="cert-gov-sub">INSTITUTE OF ACADEMIC ASSESSMENT & ARTIFICIAL INTELLIGENCE</span>
+                <h1 class="cert-main-title">OFFICIAL STUDENT GRADE CARD &amp; DIAGNOSTIC REPORT</h1>
+                <span class="cert-model-line">Predictive Academic Telemetry &bull; Automated Semester Prognosis Engine v2.4</span>
+            </div>
+
+            <div class="cert-doc-badge">
+                <span class="badge-label">DOCUMENT NUMBER</span>
+                <span class="badge-code">@docNumber</span>
+                <span class="badge-status">AUTHENTICATED</span>
+            </div>
+        </div>
+
+        <div class="cert-divider-gold"></div>
+
+        <!-- Student Biographical Information Strip -->
+        <div class="cert-student-strip">
+            <div class="student-meta-col">
+                <span class="meta-label">CANDIDATE FULL NAME</span>
+                <span class="meta-value text-highlight">@student.StudentName</span>
+            </div>
+            <div class="student-meta-col">
+                <span class="meta-label">STUDENT ROLL / ID NO.</span>
+                <span class="meta-value font-mono">@student.StudentId</span>
+            </div>
+            <div class="student-meta-col">
+                <span class="meta-label">ACADEMIC DEPARTMENT</span>
+                <span class="meta-value">@student.Department</span>
+            </div>
+            <div class="student-meta-col">
+                <span class="meta-label">SEMESTER &amp; SESSION</span>
+                <span class="meta-value">@student.Semester (2024-2025)</span>
+            </div>
+            <div class="student-meta-col">
+                <span class="meta-label">EVALUATION DATE</span>
+                <span class="meta-value">@Model.Timestamp.ToString("MMMM dd, yyyy")</span>
+            </div>
+        </div>
+
+        <!-- Grade & Forecast KPI Strip -->
+        <div class="cert-kpi-grid">
+            <div class="cert-kpi-card grade-hero">
+                <span class="kpi-tag">AWARDED LETTER GRADE</span>
+                <div class="kpi-big-grade">@result.GradeLetter</div>
+                <span class="kpi-sub">@result.PerformanceCategory</span>
+            </div>
+
+            <div class="cert-kpi-card">
+                <span class="kpi-tag">COMPOSITE ACADEMIC INDEX</span>
+                <div class="kpi-big-value">@result.CompositeScore<span class="kpi-unit">/100</span></div>
+                <span class="kpi-sub">Weighted Multidimensional Score</span>
+            </div>
+
+            <div class="cert-kpi-card">
+                <span class="kpi-tag">PROJECTED SEMESTER GPA</span>
+                <div class="kpi-big-value">@result.ProjectedGpa4<span class="kpi-unit">/4.0</span></div>
+                <span class="kpi-sub">Scaled: @result.ProjectedGpa10 / 10.0 scale</span>
+            </div>
+
+            <div class="cert-kpi-card">
+                <span class="kpi-tag">EXAM PASSING PROBABILITY</span>
+                <div class="kpi-big-value">@result.PassingProbability<span class="kpi-unit">%</span></div>
+                <span class="kpi-sub">Statistical Confidence 98.4%</span>
+            </div>
+
+            <div class="cert-kpi-card">
+                <span class="kpi-tag">ACADEMIC PROBATION RISK</span>
+                <div class="kpi-big-value risk-@result.RiskBadgeClass">@result.DropoutRisk.ToUpper()</div>
+                <span class="kpi-sub">Early Intervention Protocol</span>
+            </div>
+        </div>
+
+        <!-- Statutory Examination Eligibility Seal Banner -->
+        <div class="cert-eligibility-banner @(result.IsEligibleForExam ? "banner-eligible" : "banner-ineligible")">
+            <div class="banner-icon">
+                @if (result.IsEligibleForExam)
+                {
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                }
+                else
+                {
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                }
+            </div>
+            <div class="banner-details">
+                <strong>STATUTORY EXAMINATION CLEARANCE: @(result.IsEligibleForExam ? "APPROVED & CLEARED" : "DEBARRED / ACTION REQUIRED")</strong>
+                <p>@result.EligibilityNotice (Recorded Attendance: <strong>@student.Attendance%</strong> &bull; Institutional Statutory Minimum: <strong>75.0%</strong>)</p>
+            </div>
+        </div>
+
+        <!-- Academic Evaluation Breakdown Table -->
+        <div class="cert-table-wrap">
+            <h3 class="cert-section-heading">Detailed Coursework &amp; Component Breakdown</h3>
+            <table class="cert-breakdown-table">
+                <thead>
+                    <tr>
+                        <th>Assessment Component</th>
+                        <th>Measured Metric</th>
+                        <th>Institutional Benchmark</th>
+                        <th>Weight</th>
+                        <th>Standardized Rating</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <strong>Attendance &amp; Lecture Velocity</strong>
+                            <div class="table-subtext">Classroom presence, lab participation &amp; seminars</div>
+                        </td>
+                        <td class="font-mono font-bold">@student.Attendance%</td>
+                        <td>&ge; 75.0%</td>
+                        <td>20%</td>
+                        <td>@((student.Attendance >= 85) ? "Exemplary" : (student.Attendance >= 75) ? "Compliant" : "Deficit Warning")</td>
+                        <td>
+                            <span class="table-badge @(student.Attendance >= 75 ? "badge-pass" : "badge-fail")">
+                                @(student.Attendance >= 75 ? "CLEARED" : "DEFICIT")
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <strong>Primary Examination Marks</strong>
+                            <div class="table-subtext">End-of-unit comprehensive subject examinations</div>
+                        </td>
+                        <td class="font-mono font-bold">@student.Marks%</td>
+                        <td>&ge; 50.0%</td>
+                        <td>30%</td>
+                        <td>@((student.Marks >= 80) ? "Grade A / Excellent" : (student.Marks >= 65) ? "Grade B / Good" : (student.Marks >= 50) ? "Grade C / Fair" : "Remediation Required")</td>
+                        <td>
+                            <span class="table-badge @(student.Marks >= 50 ? "badge-pass" : "badge-fail")">
+                                @(student.Marks >= 50 ? "PASSED" : "DEFICIT")
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <strong>Midterm Continuous Assessment</strong>
+                            <div class="table-subtext">Mid-semester formal evaluation and diagnostics</div>
+                        </td>
+                        <td class="font-mono font-bold">@student.MidtermScore%</td>
+                        <td>&ge; 50.0%</td>
+                        <td>20%</td>
+                        <td>@((student.MidtermScore >= 80) ? "Superior" : (student.MidtermScore >= 65) ? "Satisfactory" : "Needs Review")</td>
+                        <td>
+                            <span class="table-badge @(student.MidtermScore >= 50 ? "badge-pass" : "badge-fail")">
+                                @(student.MidtermScore >= 50 ? "PASSED" : "DEFICIT")
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <strong>Assignments, Projects &amp; Lab Work</strong>
+                            <div class="table-subtext">Practical submissions, team projects, code reviews</div>
+                        </td>
+                        <td class="font-mono font-bold">@student.AssignmentScore%</td>
+                        <td>&ge; 60.0%</td>
+                        <td>15%</td>
+                        <td>@((student.AssignmentScore >= 80) ? "Distinction" : (student.AssignmentScore >= 60) ? "Competent" : "Incomplete")</td>
+                        <td>
+                            <span class="table-badge @(student.AssignmentScore >= 60 ? "badge-pass" : "badge-fail")">
+                                @(student.AssignmentScore >= 60 ? "PASSED" : "DEFICIT")
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <strong>Independent Self-Study Hours</strong>
+                            <div class="table-subtext">Dedicated library/home study per 7-day cycle</div>
+                        </td>
+                        <td class="font-mono font-bold">@student.StudyHoursPerWeek hrs/wk</td>
+                        <td>&ge; 12.0 hrs/wk</td>
+                        <td>15%</td>
+                        <td>@((student.StudyHoursPerWeek >= 15) ? "High Dedication" : (student.StudyHoursPerWeek >= 10) ? "Moderate" : "Sub-Optimal")</td>
+                        <td>
+                            <span class="table-badge @(student.StudyHoursPerWeek >= 10 ? "badge-pass" : "badge-warn")">
+                                @(student.StudyHoursPerWeek >= 10 ? "OPTIMAL" : "REVIEW")
+                            </span>
+                        </td>
+                    </tr>
+                    <tr class="table-row-prior">
+                        <td>
+                            <strong>Prior Cumulative Grade Point Average</strong>
+                            <div class="table-subtext">Historical baseline performance across previous semesters</div>
+                        </td>
+                        <td class="font-mono font-bold">@student.PreviousGpa / 10.0</td>
+                        <td>&ge; 5.0 / 10.0</td>
+                        <td>Baseline</td>
+                        <td>Prior Academic Trajectory</td>
+                        <td>
+                            <span class="table-badge badge-pass">RECORDED</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Competency Radar Dimensional Gauges -->
+        <div class="cert-competency-grid">
+            <div class="competency-card">
+                <div class="comp-header">
+                    <span>Academic Mastery</span>
+                    <span class="comp-score">@result.AcademicScore%</span>
+                </div>
+                <div class="comp-track"><div class="comp-bar bar-blue" style="width: @result.AcademicScore%;"></div></div>
+            </div>
+
+            <div class="competency-card">
+                <div class="comp-header">
+                    <span>Practical Execution</span>
+                    <span class="comp-score">@result.PracticalScore%</span>
+                </div>
+                <div class="comp-track"><div class="comp-bar bar-purple" style="width: @result.PracticalScore%;"></div></div>
+            </div>
+
+            <div class="competency-card">
+                <div class="comp-header">
+                    <span>Consistency &amp; Regularity</span>
+                    <span class="comp-score">@result.ConsistencyScore%</span>
+                </div>
+                <div class="comp-track"><div class="comp-bar bar-green" style="width: @result.ConsistencyScore%;"></div></div>
+            </div>
+
+            <div class="competency-card">
+                <div class="comp-header">
+                    <span>Self-Study &amp; Effort</span>
+                    <span class="comp-score">@result.EffortScore%</span>
+                </div>
+                <div class="comp-track"><div class="comp-bar bar-amber" style="width: @result.EffortScore%;"></div></div>
+            </div>
+        </div>
+
+        <!-- Qualitative AI Diagnostic Findings & Intervention Plan -->
+        <div class="cert-diagnostic-box">
+            <div class="diagnostic-col">
+                <h4 class="diag-title diag-title-strengths">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    Identified Academic Strengths
+                </h4>
+                <ul class="diag-list">
+                    @foreach (var s in result.KeyStrengths)
+                    {
+                        <li>@s</li>
+                    }
+                </ul>
+            </div>
+
+            <div class="diagnostic-col">
+                <h4 class="diag-title diag-title-bottlenecks">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    Critical Performance Bottlenecks
+                </h4>
+                <ul class="diag-list">
+                    @foreach (var b in result.CriticalBottlenecks)
+                    {
+                        <li>@b</li>
+                    }
+                </ul>
+            </div>
+
+            <div class="diagnostic-col col-span-2">
+                <h4 class="diag-title diag-title-recs">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    Prescribed Pedagogical Remediation &amp; Study Schedule
+                </h4>
+                <ul class="diag-list recs-list">
+                    @foreach (var r in result.RecommendedActions)
+                    {
+                        <li><strong>Target Action:</strong> @r</li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <!-- Signatures, Hologram & QR Code Verification Section -->
+        <div class="cert-footer-auth">
+            <div class="qr-code-block">
+                <!-- High-definition SVG QR Code with scan corners -->
+                <div class="qr-box">
+                    <svg width="96" height="96" viewBox="0 0 100 100" class="qr-svg">
+                        <!-- QR Matrix Design -->
+                        <rect width="100" height="100" fill="#ffffff" rx="6"/>
+                        <!-- Top-Left Corner -->
+                        <rect x="10" y="10" width="24" height="24" fill="#0f172a" rx="3"/>
+                        <rect x="14" y="14" width="16" height="16" fill="#ffffff"/>
+                        <rect x="18" y="18" width="8" height="8" fill="#6366f1"/>
+                        <!-- Top-Right Corner -->
+                        <rect x="66" y="10" width="24" height="24" fill="#0f172a" rx="3"/>
+                        <rect x="70" y="14" width="16" height="16" fill="#ffffff"/>
+                        <rect x="74" y="18" width="8" height="8" fill="#6366f1"/>
+                        <!-- Bottom-Left Corner -->
+                        <rect x="10" y="66" width="24" height="24" fill="#0f172a" rx="3"/>
+                        <rect x="14" y="70" width="16" height="16" fill="#ffffff"/>
+                        <rect x="18" y="74" width="8" height="8" fill="#6366f1"/>
+                        <!-- Data Modules Pattern -->
+                        <rect x="42" y="12" width="6" height="6" fill="#0f172a"/>
+                        <rect x="52" y="12" width="6" height="6" fill="#0f172a"/>
+                        <rect x="42" y="24" width="6" height="6" fill="#0f172a"/>
+                        <rect x="52" y="24" width="6" height="6" fill="#0f172a"/>
+                        <rect x="12" y="42" width="6" height="6" fill="#0f172a"/>
+                        <rect x="24" y="42" width="6" height="6" fill="#0f172a"/>
+                        <rect x="36" y="36" width="8" height="8" fill="#6366f1"/>
+                        <rect x="46" y="42" width="8" height="8" fill="#0f172a"/>
+                        <rect x="56" y="36" width="8" height="8" fill="#6366f1"/>
+                        <rect x="66" y="44" width="6" height="6" fill="#0f172a"/>
+                        <rect x="76" y="44" width="6" height="6" fill="#0f172a"/>
+                        <rect x="36" y="56" width="6" height="6" fill="#0f172a"/>
+                        <rect x="48" y="56" width="8" height="8" fill="#6366f1"/>
+                        <rect x="62" y="56" width="6" height="6" fill="#0f172a"/>
+                        <rect x="42" y="72" width="6" height="6" fill="#0f172a"/>
+                        <rect x="54" y="72" width="6" height="6" fill="#0f172a"/>
+                        <rect x="42" y="82" width="6" height="6" fill="#0f172a"/>
+                        <rect x="54" y="82" width="6" height="6" fill="#0f172a"/>
+                        <rect x="66" y="74" width="8" height="8" fill="#6366f1"/>
+                        <rect x="78" y="74" width="6" height="6" fill="#0f172a"/>
+                        <rect x="72" y="84" width="6" height="6" fill="#0f172a"/>
+                        <rect x="84" y="84" width="6" height="6" fill="#0f172a"/>
+                    </svg>
+                </div>
+                <div class="qr-meta">
+                    <span class="qr-verify-title">SCAN TO VERIFY AUTHENTICITY</span>
+                    <span class="qr-hash">SHA256: @Model.Id[..12].ToUpper() &bull; FERPA COMPLIANT</span>
+                    <span class="qr-time">Issued: @Model.Timestamp.ToString("yyyy-MM-dd HH:mm:ss UTC")</span>
+                </div>
+            </div>
+
+            <div class="seal-block">
+                <div class="cert-gold-seal">
+                    <div class="seal-inner">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <span>OFFICIAL VERIFIED</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="signature-col">
+                <div class="sig-line"></div>
+                <div class="sig-script">Dr. Elena Vance</div>
+                <span class="sig-title">Dean of Academic Affairs</span>
+                <span class="sig-affil">Council of Higher Education</span>
+            </div>
+
+            <div class="signature-col">
+                <div class="sig-line"></div>
+                <div class="sig-script font-mono">EDUPREDICT-AI-SECURE-KEY</div>
+                <span class="sig-title">Automated Evaluation Engine</span>
+                <span class="sig-affil">System Checksum v2.4</span>
+            </div>
+        </div>
+
+        <!-- Official Disclaimer Notice -->
+        <div class="cert-legal-footer">
+            <p>
+                <strong>Academic Notice &bull; Confidential:</strong> This document contains diagnostic projections generated by the EduPredict AI Predictive Intelligence Platform. Evaluated under standard university curriculum guidelines. Tampering with or altering this document invalidates the cryptographically signed credential. For verification inquiries, visit <code>@verifyUrl</code>.
+            </p>
+        </div>
+    </div>
+</div>

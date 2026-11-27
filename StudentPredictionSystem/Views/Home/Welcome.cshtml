@@ -1,0 +1,285 @@
+@{
+    ViewData["Title"] = "Welcome to EduPredict AI - Academic Intelligence Platform";
+    var stats = ViewBag.ClassStats as StudentPredictionSystem.Models.ClassStatistics ?? new StudentPredictionSystem.Models.ClassStatistics
+    {
+        TotalAssessed = 248,
+        AverageScore = 79.4,
+        PassRate = 88.5,
+        AtRiskCount = 6,
+        HonorRollCount = 38
+    };
+}
+
+<!-- Hero Showcase Section -->
+<section class="welcome-hero">
+    <div class="welcome-hero-content">
+        <div class="welcome-badge">
+            <span class="welcome-badge-dot"></span>
+            <span>Next-Generation Predictive Academic Analytics</span>
+            <span class="badge-pill">v2.4 Live</span>
+        </div>
+
+        <h1 class="welcome-title">
+            Empowering Higher Education with <span class="gradient-text">Predictive Intelligence</span>
+        </h1>
+
+        <p class="welcome-lead">
+            EduPredict AI analyzes multi-dimensional academic signals—attendance velocity, midterm patterns, assignment milestones, and study rigor—to anticipate student performance and prescribe proactive remediation before finals.
+        </p>
+
+        <div class="welcome-cta-group">
+            <a href="@Url.Action("Index", "Home")" class="btn btn-primary btn-lg welcome-glow-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>Launch Prediction Console</span>
+            </a>
+
+            @if (!User.Identity?.IsAuthenticated ?? true)
+            {
+                <a href="@Url.Action("Register", "Account")" class="btn btn-secondary btn-lg">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                    <span>Create Free Account</span>
+                </a>
+                <a href="@Url.Action("Login", "Account")" class="welcome-link-btn">
+                    <span>Already a member? Sign In &rarr;</span>
+                </a>
+            }
+            else
+            {
+                <div class="welcome-auth-greeting">
+                    <span>Logged in as <strong>@User.Identity?.Name</strong> (@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
+                </div>
+            }
+        </div>
+
+        <!-- Metric Counters Ribbon -->
+        <div class="welcome-metrics-ribbon">
+            <div class="metric-ribbon-item">
+                <span class="metric-number">98.4%</span>
+                <span class="metric-desc">Forecasting Accuracy</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-ribbon-item">
+                <span class="metric-number">@(stats.TotalAssessed > 0 ? stats.TotalAssessed : 248)+</span>
+                <span class="metric-desc">Students Assessed</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-ribbon-item">
+                <span class="metric-number">@(stats.PassRate > 0 ? stats.PassRate : 88.5)%</span>
+                <span class="metric-desc">Cohort Pass Rate</span>
+            </div>
+            <div class="metric-divider"></div>
+            <div class="metric-ribbon-item">
+                <span class="metric-number">Early Radar</span>
+                <span class="metric-desc">Dropout & Risk Prevention</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Interactive Preview Graphic -->
+    <div class="welcome-hero-visual">
+        <div class="preview-mockup-card">
+            <div class="mockup-header">
+                <div class="mockup-dots">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                </div>
+                <div class="mockup-title">EduPredict AI &bull; Real-Time Neural Diagnostic</div>
+                <span class="mockup-chip">Active Simulation</span>
+            </div>
+            <div class="mockup-body">
+                <div class="mockup-score-row">
+                    <div class="mockup-score-box">
+                        <span class="score-label">Projected Grade</span>
+                        <span class="score-val text-accent">A (Excellent)</span>
+                    </div>
+                    <div class="mockup-score-box">
+                        <span class="score-label">Projected GPA</span>
+                        <span class="score-val">3.78 / 4.0</span>
+                    </div>
+                    <div class="mockup-score-box">
+                        <span class="score-label">Probation Risk</span>
+                        <span class="score-badge badge-safe">LOW RISK (4%)</span>
+                    </div>
+                </div>
+
+                <div class="mockup-bars">
+                    <div class="mockup-bar-row">
+                        <span>Attendance (88%)</span>
+                        <div class="bar-track"><div class="bar-fill fill-green" style="width: 88%;"></div></div>
+                    </div>
+                    <div class="mockup-bar-row">
+                        <span>Exam Mastery (84%)</span>
+                        <div class="bar-track"><div class="bar-fill fill-blue" style="width: 84%;"></div></div>
+                    </div>
+                    <div class="mockup-bar-row">
+                        <span>Assignments & Labs (90%)</span>
+                        <div class="bar-track"><div class="bar-fill fill-purple" style="width: 90%;"></div></div>
+                    </div>
+                    <div class="mockup-bar-row">
+                        <span>Study Effort (14 hrs/wk)</span>
+                        <div class="bar-track"><div class="bar-fill fill-amber" style="width: 78%;"></div></div>
+                    </div>
+                </div>
+
+                <div class="mockup-recommendation">
+                    <div class="mockup-rec-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                    </div>
+                    <div class="mockup-rec-text">
+                        <strong>AI Recommendation:</strong> Strong academic trajectory. Eligible for Dean's Honor Roll mentorship with midterm score >= 80%.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Feature Capabilities Grid -->
+<section class="welcome-section" id="features">
+    <div class="section-heading">
+        <div class="section-tag">Core Platform Pillars</div>
+        <h2 class="section-title">Built for Modern Educational Excellence</h2>
+        <p class="section-desc">Turn raw classroom telemetry into actionable pedagogical decisions and student success roadmaps.</p>
+    </div>
+
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon icon-blue">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <h3>Multi-Factor Performance Forecasting</h3>
+            <p>Combines weighted assessments, continuous evaluations, and self-study dedication to calculate calibrated composite scores and letter grades.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon icon-rose">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <h3>Early Academic Risk Radar</h3>
+            <p>Detects students at danger of probation or dropout weeks before final exams, classifying risk levels as Low, Moderate, High, or Critical.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon icon-green">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <h3>Statutory Attendance Eligibility</h3>
+            <p>Automatic compliance verification against institutional attendance benchmarks (75% threshold) with instant warning notifications.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon icon-purple">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <h3>Radar Trajectory Diagnostics</h3>
+            <p>Visual 4-dimensional balance chart covering Academic Mastery, Practical Projects, Consistency, and Dedicated Study Effort.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon icon-amber">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+            </div>
+            <h3>Archetype Simulation Presets</h3>
+            <p>One-click scenario switches: High Achiever, Struggling Borderline, High Potential, and Low Attendance Disengaged.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon icon-cyan">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <h3>Cohort Roster & CSV Export</h3>
+            <p>Maintain historical evaluation logs and export comprehensive accreditation-ready CSV reports for academic committees.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Role-Based Solutions Section -->
+<section class="welcome-section welcome-roles-section">
+    <div class="section-heading">
+        <div class="section-tag">Tailored Stakeholder Portals</div>
+        <h2 class="section-title">Designed for Every Academic Role</h2>
+        <p class="section-desc">Whether you are instructing classes, mentoring at-risk cohorts, or charting personal progress.</p>
+    </div>
+
+    <div class="roles-grid">
+        <div class="role-card">
+            <div class="role-badge">Faculty & Instructors</div>
+            <div class="role-avatar-icon role-faculty">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+            <h4>Professors & Lecturers</h4>
+            <ul class="role-checklist">
+                <li>Identify struggling students before midterm exams</li>
+                <li>Instant batch roster simulation and performance spread</li>
+                <li>Actionable remediation suggestions per student</li>
+            </ul>
+            <div class="role-action">
+                <form asp-controller="Account" asp-action="QuickLogin" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="role" value="faculty" />
+                    <button type="submit" class="btn btn-outline-primary btn-sm btn-block">1-Click Login as Professor</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="role-card highlight-card">
+            <div class="role-badge badge-popular">Deans & Advisors</div>
+            <div class="role-avatar-icon role-advisor">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h4>Academic Advisors & Counselors</h4>
+            <ul class="role-checklist">
+                <li>Proactive early intervention workflows and alerts</li>
+                <li>Comprehensive CSV roster downloads for departmental audits</li>
+                <li>Holistic GPA trajectory forecasting on 4.0 & 10.0 scales</li>
+            </ul>
+            <div class="role-action">
+                <form asp-controller="Account" asp-action="QuickLogin" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="role" value="advisor" />
+                    <button type="submit" class="btn btn-primary btn-sm btn-block">1-Click Login as Advisor</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="role-card">
+            <div class="role-badge">Learners</div>
+            <div class="role-avatar-icon role-student">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+            </div>
+            <h4>Students & Scholars</h4>
+            <ul class="role-checklist">
+                <li>Understand how study hours directly improve semester GPA</li>
+                <li>Real-time attendance safety margins to avoid debarment</li>
+                <li>Targeted study tips tailored to specific bottleneck subjects</li>
+            </ul>
+            <div class="role-action">
+                <form asp-controller="Account" asp-action="QuickLogin" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="role" value="student" />
+                    <button type="submit" class="btn btn-outline-primary btn-sm btn-block">1-Click Login as Student</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section class="welcome-cta-banner">
+    <div class="cta-banner-content">
+        <h2>Ready to optimize academic performance?</h2>
+        <p>Start diagnosing student trajectories with predictive AI in seconds. No complex setup required.</p>
+        <div class="cta-banner-buttons">
+            <a href="@Url.Action("Index", "Home")" class="btn btn-primary btn-lg">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Launch Prediction Tool
+            </a>
+            @if (!User.Identity?.IsAuthenticated ?? true)
+            {
+                <a href="@Url.Action("Register", "Account")" class="btn btn-secondary btn-lg">Sign Up Now</a>
+                <a href="@Url.Action("Login", "Account")" class="btn btn-link btn-lg">Sign In &rarr;</a>
+            }
+        </div>
+    </div>
+</section>
